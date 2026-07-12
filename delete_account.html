@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자격증 공부 — 계정 삭제</title>
+<style>
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;max-width:520px;margin:0 auto;padding:28px 20px 80px;color:#1f2937;line-height:1.7;font-size:15px;background:#f8fafc}
+h1{font-size:21px;margin-bottom:4px}
+.date{color:#6b7280;font-size:13px;margin-bottom:22px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px 18px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 10px}
+ul{padding-left:20px;margin:8px 0}
+li{margin:4px 0}
+label{display:block;font-size:13px;color:#374151;margin:12px 0 4px;font-weight:600}
+input{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:10px;padding:12px 12px;font-size:15px}
+input:focus{outline:2px solid #93c5fd;border-color:#60a5fa}
+.btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px}
+.btn-main{background:#2563eb;color:#fff}
+.btn-kakao{background:#FEE500;color:#191919}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-ghost{background:#f3f4f6;color:#374151}
+.btn:disabled{opacity:.55;cursor:default}
+.warn{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#991b1b;margin-top:12px}
+.msg{font-size:13.5px;margin-top:10px;min-height:18px}
+.msg.err{color:#dc2626}
+.msg.ok{color:#059669}
+.who{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:4px;word-break:break-all}
+.hide{display:none}
+.divider{display:flex;align-items:center;gap:10px;color:#9ca3af;font-size:12px;margin:16px 0 2px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e5e7eb}
+.foot{color:#6b7280;font-size:13px;margin-top:20px}
+.foot a{color:#2563eb}
+.done{ text-align:center;padding:34px 10px }
+.done .big{font-size:42px}
+</style>
+</head>
+<body>
+<h1>「자격증 공부」 계정 삭제</h1>
+<div class="date">계정과 서버에 저장된 학습 기록을 영구 삭제하는 페이지입니다</div>
+
+<!-- 안내 -->
+<div class="card" id="c-info">
+<h2>삭제되는 정보</h2>
+<ul>
+<li>계정(이메일 또는 카카오 연동 정보)</li>
+<li>서버에 저장된 학습 기록(진도, 경험치, 오답 기록 등)</li>
+<li>분석 로그에 남아 있는 이메일 등 식별 정보</li>
+</ul>
+<div class="warn">삭제 즉시 영구 삭제되며 <b>복구할 수 없습니다.</b> 앱을 다시 설치해도 기록은 돌아오지 않습니다.</div>
+</div>
+
+<!-- 1단계: 본인 확인 -->
+<div class="card" id="c-login">
+<h2>1. 본인 확인</h2>
+<p style="font-size:13.5px;color:#6b7280;margin:0">가입할 때 사용한 방법으로 본인 확인을 해 주세요.</p>
+<label for="da-email">이메일</label>
+<input id="da-email" type="email" autocomplete="email" placeholder="가입한 이메일 주소">
+<label for="da-pw">비밀번호</label>
+<input id="da-pw" type="password" autocomplete="current-password" placeholder="비밀번호">
+<button class="btn btn-main" id="btn-email" onclick="DA.loginEmail()">이메일로 본인 확인</button>
+<div class="divider">또는</div>
+<button class="btn btn-kakao" id="btn-kakao" onclick="DA.loginKakao()">카카오로 본인 확인</button>
+<div class="msg err" id="msg-login"></div>
+</div>
+
+<!-- 2단계: 최종 확인 -->
+<div class="card hide" id="c-confirm">
+<h2>2. 최종 확인</h2>
+<div class="who" id="who"></div>
+<div class="warn">아래 버튼을 누르면 위 계정과 모든 학습 기록이 <b>영구 삭제</b>됩니다.</div>
+<button class="btn btn-danger" id="btn-del" onclick="DA.del(this)">계정을 영구 삭제합니다</button>
+<button class="btn btn-ghost" onclick="DA.cancel()">취소</button>
+<div class="msg err" id="msg-del"></div>
+</div>
+
+<!-- 완료 -->
+<div class="card hide" id="c-done">
+<div class="done">
+<div class="big">✅</div>
+<h2>계정이 삭제되었습니다</h2>
+<p style="font-size:13.5px;color:#6b7280">그동안 「자격증 공부」를 이용해 주셔서 감사합니다.<br>휴대폰의 앱은 직접 삭제해 주세요.</p>
+</div>
+</div>
+
+<div class="foot">
+앱에서도 삭제할 수 있습니다: 앱 실행 → 설정 → <b>계정 삭제</b><br>
+로그인이 어려운 경우 가입 이메일로 <a href="mailto:miraesignal@gmail.com?subject=%5B%EC%9E%90%EA%B2%A9%EC%A6%9D%20%EA%B3%B5%EB%B6%80%5D%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">miraesignal@gmail.com</a>에 삭제를 요청해 주세요. 확인 후 지체 없이 처리합니다.<br>
+<a href="./privacy.html">개인정보처리방침 보기</a>
+</div>
+
+<script>
+'use strict';
+var DA=(function(){
+  /* ── 설정 ── */
+  var SB_URL='https://xfntzarrslgvpsoausty.supabase.co';
+  var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmbnR6YXJyc2xndnBzb2F1c3R5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MjM4MzQsImV4cCI6MjA5OTE5OTgzNH0.lPjhWyxn8F91QfswSpknj54_4P1FY4Vs8CWXeZwGO4A';
+
+  var token=null; /* 본인 확인 후 받은 접근 토큰 */
+
+  function $(id){ return document.getElementById(id); }
+  function show(id,on){ var el=$(id); if(el) el.classList[on?'remove':'add']('hide'); }
+  function msg(id,t){ var el=$(id); if(el) el.textContent=t||''; }
+
+  function req(method, path, body, bearer, cb){
+    var x=new XMLHttpRequest();
+    x.open(method, SB_URL+path, true);
+    x.setRequestHeader('apikey', SB_KEY);
+    x.setRequestHeader('Content-Type','application/json');
+    if(bearer) x.setRequestHeader('Authorization','Bearer '+bearer);
+    x.timeout=15000;
+    x.onreadystatechange=function(){
+      if(x.readyState!==4) return;
+      var j=null; try{ j=JSON.parse(x.responseText); }catch(e){}
+      cb(x.status, j);
+    };
+    x.ontimeout=function(){ cb(0,null); };
+    try{ x.send(body?JSON.stringify(body):null); }catch(e){ cb(0,null); }
+  }
+
+  /* ── 확인 단계로 이동 ── */
+  function toConfirm(label){
+    $('who').textContent='삭제할 계정: '+label;
+    show('c-login', false);
+    show('c-confirm', true);
+    msg('msg-del','');
+    var b=$('btn-del'); b.disabled=false; b.dataset.armed=''; b.textContent='계정을 영구 삭제합니다';
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+  function cancel(){
+    token=null;
+    show('c-confirm', false); show('c-login', true);
+    msg('msg-login','');
+  }
+
+  /* ── 이메일 본인 확인 ── */
+  function loginEmail(){
+    var em=($('da-email').value||'').trim(), pw=$('da-pw').value||'';
+    msg('msg-login','');
+    if(!em || em.indexOf('@')<0){ msg('msg-login','이메일 주소를 확인해 주세요'); return; }
+    if(!pw){ msg('msg-login','비밀번호를 입력해 주세요'); return; }
+    var b=$('btn-email'); b.disabled=true; b.textContent='확인 중...';
+    req('POST','/auth/v1/token?grant_type=password',{email:em,password:pw},null,function(s,j){
+      b.disabled=false; b.textContent='이메일로 본인 확인';
+      if(s===200 && j && j.access_token){
+        token=j.access_token;
+        toConfirm((j.user&&j.user.email)||em);
+      }else if(s===400 || s===401 || s===403){
+        msg('msg-login','이메일 또는 비밀번호가 맞지 않습니다');
+      }else{
+        msg('msg-login','연결에 실패했어요. 잠시 후 다시 시도해 주세요');
+      }
+    });
+  }
+
+  /* ── 카카오 본인 확인: Supabase 인증 → 이 페이지로 복귀 ── */
+  function pageUrl(){ return location.origin+location.pathname; }
+  function loginKakao(){
+    location.href=SB_URL+'/auth/v1/authorize?provider=kakao&redirect_to='+encodeURIComponent(pageUrl());
+  }
+  /* 복귀 시 주소 #에 담긴 토큰 처리 */
+  function boot(){
+    var h=location.hash||'';
+    if(h.length<2) return;
+    var p={}; h.slice(1).split('&').forEach(function(kv){
+      var i=kv.indexOf('='); if(i>0) p[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '));
+    });
+    try{ history.replaceState(null,'',pageUrl()); }catch(e){}
+    if(p.error_description||p.error){ msg('msg-login','카카오 확인에 실패했어요: '+(p.error_description||p.error)); return; }
+    if(!p.access_token) return;
+    token=p.access_token;
+    /* 토큰으로 계정 정보 조회 후 확인 단계 표시 */
+    req('GET','/auth/v1/user',null,token,function(s,j){
+      if(s===200 && j){
+        var name=(j.user_metadata&&(j.user_metadata.name||j.user_metadata.full_name))||'';
+        var label=j.email ? (name?name+' ('+j.email+')':j.email) : (name||'카카오 계정');
+        toConfirm(label);
+      }else{
+        token=null;
+        msg('msg-login','확인 정보가 만료됐어요. 다시 시도해 주세요');
+      }
+    });
+  }
+
+  /* ── 영구 삭제 (실수 방지 2단계) ── */
+  function del(btn){
+    if(!token){ cancel(); return; }
+    if(btn && !btn.dataset.armed){
+      btn.dataset.armed='1';
+      btn.textContent='한 번 더 누르면 영구 삭제됩니다';
+      setTimeout(function(){ if(btn.dataset.armed==='1'){ btn.dataset.armed=''; btn.textContent='계정을 영구 삭제합니다'; } },4000);
+      return;
+    }
+    btn.disabled=true; btn.textContent='삭제 중...';
+    req('POST','/rest/v1/rpc/delete_user',{},token,function(s){
+      if(s===200||s===201||s===204){
+        token=null;
+        show('c-confirm',false); show('c-info',false); show('c-done',true);
+      }else{
+        btn.disabled=false; btn.dataset.armed=''; btn.textContent='계정을 영구 삭제합니다';
+        msg('msg-del','삭제에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요');
+      }
+    });
+  }
+
+  try{ boot(); }catch(e){}
+  return {loginEmail:loginEmail, loginKakao:loginKakao, del:del, cancel:cancel};
+})();
+</script>
+</body>
+</html>
